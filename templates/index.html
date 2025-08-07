@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CU-Bot | Neon-Glass Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-dark-1: #0d0c1d;
+            --background-dark-2: #1a1a2e;
+            --primary-surface-glass: rgba(22, 33, 62, 0.85);
+            --secondary-surface: #0f3460;
+            --glow-blue: #00bfff;
+            --glow-pink: #ff00ff;
+            --text-light: #f0f8ff;
+        }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(-45deg, var(--background-dark-1), #2c1a4d, #1a2a4a, var(--background-dark-2));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* NEW: Login Screen Styling */
+        .login-container {
+            width: 420px;
+            padding: 40px;
+            background-color: var(--primary-surface-glass);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            text-align: center;
+            color: var(--text-light);
+            display: block; /* Initially visible */
+            z-index: 10;
+        }
+        .login-container h1 {
+            color: var(--glow-blue);
+            text-shadow: 0 0 10px var(--glow-blue);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .login-container p {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glow-blue);
+            background-color: var(--secondary-surface);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, var(--glow-blue), var(--glow-pink));
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: box-shadow 0.3s;
+        }
+        .login-btn:hover { box-shadow: 0 0 20px var(--glow-blue); }
+        .skip-login {
+            margin-top: 20px;
+            background: none;
+            border: none;
+            color: var(--glow-blue);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .chat-widget {
+            width: 420px; max-width: 100%; height: 90vh; max-height: 850px;
+            background-color: var(--primary-surface-glass);
+            backdrop-filter: blur(12px); border-radius: 24px;
+            box-shadow: 0 0 60px rgba(0, 191, 255, 0.25);
+            overflow: hidden; display: flex; flex-direction: column;
+            position: relative;
+            display: none; /* Initially hidden */
+        }
+        /* ... All other CSS from the previous version remains the same ... */
+
+    </style>
+</head>
+<body>
+
+    <!-- NEW: Dummy Login Container -->
+    <div id="loginContainer" class="login-container">
+        <h1>CU-BOT</h1>
+        <p>Connect with CUIMS for a personalized experience.</p>
+        <input type="text" class="login-input" placeholder="Enter your UID (e.g., 21BCS1234)">
+        <input type="password" class="login-input" placeholder="Enter your CUIMS Password">
+        <button id="loginButton" class="login-btn">Connect to CUIMS</button>
+        <button id="skipLoginButton" class="skip-login">Continue as Guest</button>
+    </div>
+
+    <!-- The Chat Widget (initially hidden) -->
+    <div id="chatWidget" class="chat-widget">
+        <!-- The entire chat widget HTML from the previous version goes here -->
+        <div class="chat-header"><h1>CU-BOT</h1></div>
+        <div class="chat-window" id="chatWindow">
+            <!-- Chat messages will be added here by JavaScript -->
+        </div>
+        <div class="message-input-container">
+             <!-- Input elements from previous version -->
+        </div>
+    </div>
+
+<script>
+    // --- NEW: Login and Chat Widget Elements ---
+    const loginContainer = document.getElementById('loginContainer');
+    const chatWidget = document.getElementById('chatWidget');
+    const loginButton = document.getElementById('loginButton');
+    const skipLoginButton = document.getElementById('skipLoginButton');
+
+    // --- The rest of the JS elements ---
+    const chatWindow = document.getElementById('chatWindow');
+    const userInput = document.getElementById('userInput');
+    //... (and so on, the script is largely the same)
+
+    // --- NEW: Function to show the chat widget ---
+    function showChat() {
+        loginContainer.style.display = 'none';
+        chatWidget.style.display = 'flex';
+        // Add the initial bot message and buttons
+        addMessage("Hello! I am your guide to Chandigarh University. How can I assist you today?", 'bot');
+        const initialButtons = `
+            <div class="initial-view" id="initialView">
+                <div class="action-buttons">
+                     <button class="action-btn" onclick="sendPredefinedMessage('Tell me about admissions')">Admissions</button>
+                     <button class="action-btn" onclick="sendPredefinedMessage('What programs?')">Programs</button>
+                     <button class="action-btn" onclick="sendPredefinedMessage('About hostels')">Hostels</button>
+                     <button class="action-btn" onclick="sendPredefinedMessage('How are placements?')">Placements</button>
+                </div>
+            </div>`;
+        chatWindow.innerHTML += initialButtons;
+    }
+
+    // --- NEW: Event listeners for login/skip buttons ---
+    loginButton.addEventListener('click', showChat);
+    skipLoginButton.addEventListener('click', showChat);
+
+    // --- UPDATED: Text-to-Speech Function with Bug Fix ---
+    function speak(text) {
+        speechSynthesis.cancel(); // Stop any currently playing speech
+        // After a very short delay, start the new speech. This ensures it reliably cancels and restarts.
+        setTimeout(() => {
+            const cleanText = text.replace(/###|[*_#]/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            speechSynthesis.speak(utterance);
+        }, 100);
+    }
+    
+    // The rest of your JavaScript (addMessage, handleSendMessage, etc.) remains the same.
+    // Make sure to paste the full JavaScript from the previous response here.
+
+</script>
+</body>
+</html>
